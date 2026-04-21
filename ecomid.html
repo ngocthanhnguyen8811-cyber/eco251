@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ECO251 Quiz – Macroeconomics</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg: #0b0c10;
+  --card: #13151c;
+  --card2: #1a1d27;
+  --border: #252836;
+  --accent: #6c63ff;
+  --accent-glow: rgba(108,99,255,0.25);
+  --green: #22c87a;
+  --green-bg: rgba(34,200,122,0.1);
+  --green-border: rgba(34,200,122,0.35);
+  --red: #ff5c5c;
+  --red-bg: rgba(255,92,92,0.1);
+  --red-border: rgba(255,92,92,0.35);
+  --yellow: #f5c542;
+  --text: #e8eaf2;
+  --text2: #9095b0;
+  --text3: #5c6080;
+  --mono: 'DM Mono', monospace;
+  --serif: 'Syne', sans-serif;
+  --body: 'DM Sans', sans-serif;
+}
+
+html { scroll-behavior: smooth; }
+body { background: var(--bg); color: var(--text); font-family: var(--body); font-weight: 300; min-height: 100vh; overflow-x: hidden; }
+
+/* ── SCREEN MANAGEMENT ── */
+.screen { display: none; min-height: 100vh; }
+.screen.active { display: flex; flex-direction: column; }
+
+/* ══════════════════════════════════
+   INTRO SCREEN
+══════════════════════════════════ */
+#screen-intro {
+  align-items: center; justify-content: center;
+  padding: 40px 24px;
+  position: relative;
+  overflow: hidden;
+}
+#screen-intro::before {
+  content: '';
+  position: absolute;
+  width: 600px; height: 600px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(108,99,255,0.12) 0%, transparent 70%);
+  top: -200px; right: -200px;
+  pointer-events: none;
+}
+#screen-intro::after {
+  content: '';
+  position: absolute;
+  width: 400px; height: 400px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(34,200,122,0.08) 0%, transparent 70%);
+  bottom: -100px; left: -100px;
+  pointer-events: none;
+}
+
+.intro-inner { max-width: 560px; width: 100%; text-align: center; position: relative; z-index: 1; }
+.intro-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: rgba(108,99,255,0.12); border: 1px solid rgba(108,99,255,0.3);
+  border-radius: 100px; padding: 6px 16px;
+  font-family: var(--mono); font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase;
+  color: #a09aff; margin-bottom: 28px;
+}
+.intro-badge span { width: 6px; height: 6px; border-radius: 50%; background: #6c63ff; animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+.intro-title {
+  font-family: var(--serif);
+  font-size: clamp(36px, 8vw, 64px);
+  font-weight: 800; line-height: 1.05;
+  letter-spacing: -1px;
+  margin-bottom: 16px;
+}
+.intro-title .hi { color: var(--accent); }
+.intro-title .eco { background: linear-gradient(135deg, #6c63ff, #22c87a); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+
+.intro-sub { font-size: 16px; color: var(--text2); line-height: 1.7; margin-bottom: 36px; }
+
+.stats-row {
+  display: flex; justify-content: center; gap: 12px; margin-bottom: 40px; flex-wrap: wrap;
+}
+.stat-pill {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 12px; padding: 14px 20px; text-align: center;
+  min-width: 100px;
+}
+.stat-num { font-family: var(--serif); font-size: 26px; font-weight: 800; color: var(--accent); }
+.stat-label { font-family: var(--mono); font-size: 10px; letter-spacing: 1px; text-transform: uppercase; color: var(--text3); margin-top: 2px; }
+
+.btn-start {
+  display: inline-flex; align-items: center; gap: 10px;
+  background: var(--accent); color: #fff;
+  border: none; border-radius: 14px;
+  padding: 16px 36px; font-family: var(--body); font-size: 16px; font-weight: 500;
+  cursor: pointer; transition: all 0.2s;
+  box-shadow: 0 0 40px rgba(108,99,255,0.3);
+}
+.btn-start:hover { transform: translateY(-2px); box-shadow: 0 8px 50px rgba(108,99,255,0.45); }
+.btn-start svg { width: 18px; height: 18px; }
+
+/* ══════════════════════════════════
+   QUIZ SCREEN
+══════════════════════════════════ */
+#screen-quiz { padding: 0; }
+
+/* Top Bar */
+.quiz-topbar {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(11,12,16,0.92); backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+  padding: 12px 24px;
+  display: flex; align-items: center; gap: 16px;
+}
+.quiz-logo { font-family: var(--serif); font-size: 16px; font-weight: 800; color: var(--accent); flex-shrink: 0; }
+.progress-wrap { flex: 1; background: var(--card2); border-radius: 100px; height: 6px; overflow: hidden; }
+.progress-bar { height: 100%; border-radius: 100px; background: linear-gradient(90deg, var(--accent), var(--green)); transition: width 0.5s cubic-bezier(.4,0,.2,1); }
+.progress-label { font-family: var(--mono); font-size: 12px; color: var(--text3); flex-shrink: 0; }
+.score-chip {
+  background: var(--card2); border: 1px solid var(--border);
+  border-radius: 100px; padding: 4px 12px;
+  font-family: var(--mono); font-size: 12px; color: var(--green);
+  flex-shrink: 0;
+}
+
+/* Question Area */
+.quiz-main {
+  flex: 1; padding: 32px 24px 60px;
+  max-width: 720px; margin: 0 auto; width: 100%;
+}
+
+.q-header {
+  display: flex; align-items: center; gap: 12px; margin-bottom: 24px;
+}
+.q-tag {
+  font-family: var(--mono); font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase;
+  color: var(--accent); background: rgba(108,99,255,0.1); border: 1px solid rgba(108,99,255,0.2);
+  padding: 4px 10px; border-radius: 6px;
+}
+.q-dots { display: flex; gap: 5px; flex-wrap: wrap; }
+.q-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--border); transition: background 0.3s;
+  cursor: pointer;
+}
+.q-dot.answered { background: var(--accent); }
+.q-dot.correct { background: var(--green); }
+.q-dot.wrong { background: var(--red); }
+.q-dot.current { box-shadow: 0 0 0 2px rgba(108,99,255,0.5); }
+
+.question-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 20px; padding: 28px 28px 20px;
+  margin-bottom: 20px;
+  animation: fadeSlide 0.35s ease;
+}
+@keyframes fadeSlide { from { opacity:0; transform: translateY(12px); } to { opacity:1; transform:none; } }
+
+.q-num-big {
+  font-family: var(--mono); font-size: 11px; letter-spacing: 2px; text-transform: uppercase;
+  color: var(--text3); margin-bottom: 12px;
+}
+.q-text-main { font-size: 17px; font-weight: 400; line-height: 1.65; color: var(--text); }
+.q-note { font-size: 13px; color: var(--text2); margin-top: 10px; font-style: italic; }
+
+/* Options */
+.options-list { display: flex; flex-direction: column; gap: 10px; }
+.opt-btn {
+  display: flex; align-items: flex-start; gap: 14px;
+  background: var(--card); border: 1.5px solid var(--border);
+  border-radius: 14px; padding: 14px 18px;
+  cursor: pointer; text-align: left; width: 100%;
+  font-family: var(--body); font-size: 14.5px; color: var(--text2);
+  font-weight: 300; line-height: 1.5;
+  transition: all 0.18s; position: relative; overflow: hidden;
+}
+.opt-btn::before { content:''; position:absolute; inset:0; background: var(--accent); opacity:0; transition: opacity 0.18s; }
+.opt-btn:not(.locked):hover { border-color: rgba(108,99,255,0.5); color: var(--text); }
+.opt-btn:not(.locked):hover::before { opacity:0.04; }
+.opt-btn:not(.locked):hover .opt-letter-box { border-color: var(--accent); color: var(--accent); }
+
+.opt-letter-box {
+  width: 28px; height: 28px; border-radius: 8px; flex-shrink: 0;
+  border: 1.5px solid var(--border); display: flex; align-items: center; justify-content: center;
+  font-family: var(--mono); font-size: 12px; font-weight: 500; color: var(--text3);
+  transition: all 0.18s; margin-top: 1px;
+}
+.opt-text { flex: 1; position: relative; z-index: 1; }
+
+/* States */
+.opt-btn.selected { border-color: var(--accent); color: var(--text); }
+.opt-btn.selected::before { opacity: 0.06; }
+.opt-btn.selected .opt-letter-box { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+.opt-btn.correct-ans {
+  border-color: var(--green-border) !important;
+  background: var(--green-bg) !important;
+  color: var(--green) !important;
+}
+.opt-btn.correct-ans .opt-letter-box { background: var(--green); border-color: var(--green); color: #fff; }
+
+.opt-btn.wrong-ans {
+  border-color: var(--red-border) !important;
+  background: var(--red-bg) !important;
+  color: var(--red) !important;
+}
+.opt-btn.wrong-ans .opt-letter-box { background: var(--red); border-color: var(--red); color: #fff; }
+
+.opt-btn.locked { cursor: default; }
+
+/* Feedback */
+.feedback-box {
+  border-radius: 14px; padding: 16px 20px;
+  font-size: 13.5px; line-height: 1.7;
+  margin-top: 4px;
+  animation: feedIn 0.3s ease;
+}
+@keyframes feedIn { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:none} }
+.feedback-box.correct { background: var(--green-bg); border: 1px solid var(--green-border); color: #6effa8; }
+.feedback-box.wrong { background: var(--red-bg); border: 1px solid var(--red-border); color: #ffa0a0; }
+.feedback-title { font-weight: 500; font-size: 14px; margin-bottom: 6px; display: flex; align-items: center; gap: 8px; }
+.feedback-box .math {
+  font-family: var(--mono); font-size: 12.5px;
+  background: rgba(0,0,0,0.3); padding: 2px 7px; border-radius: 4px;
+  display: inline;
+}
+.math-block {
+  font-family: var(--mono); font-size: 12px;
+  background: rgba(0,0,0,0.4); border-left: 3px solid rgba(255,255,255,0.1);
+  padding: 10px 14px; border-radius: 0 6px 6px 0;
+  margin: 8px 0; display: block; line-height: 1.8; white-space: pre-wrap;
+}
+
+/* Nav buttons */
+.quiz-nav { display: flex; justify-content: space-between; align-items: center; margin-top: 24px; gap: 12px; }
+.btn-nav {
+  display: flex; align-items: center; gap: 8px;
+  padding: 12px 24px; border-radius: 12px; border: 1.5px solid var(--border);
+  background: var(--card); color: var(--text2);
+  font-family: var(--body); font-size: 14px; cursor: pointer;
+  transition: all 0.18s;
+}
+.btn-nav:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+.btn-nav:disabled { opacity: 0.3; cursor: default; }
+.btn-nav.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 500; }
+.btn-nav.primary:hover { box-shadow: 0 4px 24px rgba(108,99,255,0.4); }
+
+/* ══════════════════════════════════
+   RESULTS SCREEN
+══════════════════════════════════ */
+#screen-results {
+  align-items: center; justify-content: center;
+  padding: 40px 24px; position: relative; overflow: hidden;
+}
+#screen-results::before {
+  content:''; position:absolute; inset:0;
+  background: radial-gradient(ellipse at 50% 30%, rgba(108,99,255,0.1) 0%, transparent 60%);
+  pointer-events: none;
+}
+.results-inner { max-width: 600px; width: 100%; position: relative; z-index:1; }
+.results-icon { font-size: 64px; text-align: center; margin-bottom: 16px; animation: pop 0.5s cubic-bezier(.4,0,.2,1); }
+@keyframes pop { from{transform:scale(0.5);opacity:0} to{transform:scale(1);opacity:1} }
+.results-title { font-family: var(--serif); font-size: 42px; font-weight: 800; text-align: center; margin-bottom: 8px; }
+.results-sub { text-align: center; color: var(--text2); margin-bottom: 32px; font-size: 15px; }
+.score-big-wrap { text-align: center; margin-bottom: 32px; }
+.score-big {
+  font-family: var(--serif); font-size: 96px; font-weight: 800; line-height: 1;
+  background: linear-gradient(135deg, var(--accent), var(--green)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+}
+.score-denom { font-family: var(--mono); font-size: 14px; color: var(--text3); margin-top: 4px; }
+.score-percent { font-family: var(--serif); font-size: 22px; color: var(--yellow); margin-top: 4px; }
+.grade-badge {
+  display: inline-block; padding: 6px 20px;
+  border-radius: 100px; font-family: var(--mono); font-size: 13px; letter-spacing: 2px; text-transform: uppercase;
+  margin-bottom: 32px;
+}
+.grade-A { background: rgba(34,200,122,0.15); border: 1px solid var(--green-border); color: var(--green); }
+.grade-B { background: rgba(108,99,255,0.15); border: 1px solid rgba(108,99,255,0.3); color: #a09aff; }
+.grade-C { background: rgba(245,197,66,0.15); border: 1px solid rgba(245,197,66,0.3); color: var(--yellow); }
+.grade-F { background: rgba(255,92,92,0.15); border: 1px solid var(--red-border); color: var(--red); }
+
+.results-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 28px; }
+.res-stat { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; text-align: center; }
+.res-val { font-family: var(--serif); font-size: 28px; font-weight: 800; }
+.res-val.green { color: var(--green); }
+.res-val.red { color: var(--red); }
+.res-lbl { font-family: var(--mono); font-size: 10px; letter-spacing: 1px; text-transform: uppercase; color: var(--text3); margin-top: 4px; }
+
+/* Review list */
+.review-title {
+  font-family: var(--mono); font-size: 11px; letter-spacing: 2px; text-transform: uppercase;
+  color: var(--text3); margin-bottom: 12px;
+}
+.review-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 28px; max-height: 320px; overflow-y: auto; padding-right: 4px; }
+.review-list::-webkit-scrollbar { width: 4px; }
+.review-list::-webkit-scrollbar-track { background: var(--card2); border-radius: 2px; }
+.review-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+.review-item {
+  display: flex; align-items: center; gap: 12px;
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 10px; padding: 10px 14px; cursor: pointer;
+  transition: border-color 0.18s;
+}
+.review-item:hover { border-color: rgba(108,99,255,0.4); }
+.review-item.rev-correct { border-left: 3px solid var(--green); }
+.review-item.rev-wrong { border-left: 3px solid var(--red); }
+.review-icon { font-size: 14px; flex-shrink: 0; }
+.review-q { flex: 1; font-size: 13px; color: var(--text2); }
+.review-q strong { color: var(--text); font-weight: 500; }
+.review-ans { font-family: var(--mono); font-size: 11px; color: var(--text3); flex-shrink: 0; }
+
+.btn-restart {
+  width: 100%; padding: 16px; border-radius: 14px;
+  background: var(--accent); border: none; color: #fff;
+  font-family: var(--body); font-size: 16px; font-weight: 500;
+  cursor: pointer; transition: all 0.2s;
+  box-shadow: 0 0 40px rgba(108,99,255,0.25);
+}
+.btn-restart:hover { transform: translateY(-2px); box-shadow: 0 8px 50px rgba(108,99,255,0.4); }
+
+/* ── CONFETTI ── */
+.confetti-piece {
+  position: fixed; width: 10px; height: 10px; opacity: 0;
+  animation: confetti-fall 3s ease-in forwards;
+  pointer-events: none; z-index: 9999;
+}
+@keyframes confetti-fall {
+  0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+}
+
+/* ══ LOGIN SCREEN ══ */
+#screen-login { align-items:center; justify-content:center; padding:40px 24px; }
+.login-wrap { width:100%; max-width:420px; }
+.login-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 24px; padding: 40px 36px;
+  text-align: center;
+}
+.login-icon { font-size: 48px; margin-bottom: 16px; }
+.login-title { font-family: var(--serif); font-size: 28px; font-weight: 800; margin-bottom: 8px; }
+.login-sub { color: var(--text2); font-size: 14px; margin-bottom: 28px; line-height: 1.6; }
+.input-group { text-align: left; margin-bottom: 16px; }
+.input-label {
+  display: block; font-family: var(--mono); font-size: 10px;
+  letter-spacing: 1.5px; text-transform: uppercase; color: var(--text3);
+  margin-bottom: 8px;
+}
+.inp {
+  width: 100%; background: var(--card2); border: 1.5px solid var(--border);
+  border-radius: 12px; padding: 12px 16px;
+  font-family: var(--body); font-size: 15px; color: var(--text);
+  outline: none; transition: border-color 0.18s;
+}
+.inp::placeholder { color: var(--text3); }
+.inp:focus { border-color: var(--accent); }
+.btn-login {
+  width: 100%; padding: 14px; border-radius: 12px; border: none;
+  background: var(--accent); color: #fff;
+  font-family: var(--body); font-size: 15px; font-weight: 500;
+  cursor: pointer; transition: all 0.2s; margin-top: 8px;
+  box-shadow: 0 0 30px rgba(108,99,255,0.25);
+}
+.btn-login:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 8px 40px rgba(108,99,255,0.4); }
+.btn-login:disabled { opacity: 0.35; cursor: default; }
+.btn-lb-link {
+  display: block; width: 100%; margin-top: 12px; padding: 10px;
+  background: none; border: 1px solid var(--border); border-radius: 10px;
+  color: var(--text2); font-family: var(--body); font-size: 13px;
+  cursor: pointer; transition: all 0.18s;
+}
+.btn-lb-link:hover { border-color: var(--accent); color: var(--accent); }
+
+/* Current user chip in intro */
+.user-chip {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 100px; padding: 6px 14px;
+  font-size: 13px; color: var(--text2); margin-bottom: 20px;
+  cursor: pointer; transition: border-color 0.18s;
+}
+.user-chip:hover { border-color: var(--accent); color: var(--accent); }
+.user-avatar {
+  width: 24px; height: 24px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), var(--green));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; color: #fff; font-weight: 700; flex-shrink: 0;
+}
+
+/* ══ LEADERBOARD SCREEN ══ */
+#screen-lb { padding: 0; }
+.lb-wrap { max-width: 600px; margin: 0 auto; padding: 28px 24px 60px; width: 100%; }
+.lb-header {
+  display: flex; align-items: center; gap: 12px;
+  margin-bottom: 28px; padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+.lb-title { font-family: var(--serif); font-size: 24px; font-weight: 800; flex: 1; text-align: center; }
+.btn-back, .btn-clear {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 10px; padding: 8px 14px;
+  color: var(--text2); font-family: var(--body); font-size: 13px;
+  cursor: pointer; transition: all 0.18s; white-space: nowrap;
+}
+.btn-back:hover { border-color: var(--accent); color: var(--accent); }
+.btn-clear:hover { border-color: var(--red); color: var(--red); }
+.lb-body { display: flex; flex-direction: column; gap: 10px; }
+.lb-empty { text-align: center; color: var(--text3); font-size: 14px; padding: 40px 0; }
+
+.lb-row {
+  display: flex; align-items: center; gap: 14px;
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 14px; padding: 14px 18px;
+  animation: fadeSlide 0.3s ease;
+}
+.lb-row.top1 { border-color: rgba(245,197,66,0.4); background: rgba(245,197,66,0.05); }
+.lb-row.top2 { border-color: rgba(180,180,180,0.3); }
+.lb-row.top3 { border-color: rgba(180,120,60,0.3); }
+.lb-rank { font-family: var(--serif); font-size: 20px; font-weight: 800; width: 32px; text-align: center; flex-shrink: 0; }
+.lb-rank.r1 { color: #f5c542; }
+.lb-rank.r2 { color: #b0b0b0; }
+.lb-rank.r3 { color: #cd7f32; }
+.lb-rank.rn { color: var(--text3); font-size: 15px; }
+.lb-avatar {
+  width: 38px; height: 38px; border-radius: 50%; flex-shrink: 0;
+  background: linear-gradient(135deg, var(--accent), var(--green));
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--serif); font-size: 16px; font-weight: 800; color: #fff;
+}
+.lb-info { flex: 1; min-width: 0; }
+.lb-name { font-weight: 500; font-size: 15px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lb-email { font-family: var(--mono); font-size: 11px; color: var(--text3); margin-top: 2px; }
+.lb-meta { font-family: var(--mono); font-size: 10px; color: var(--text3); margin-top: 2px; }
+.lb-score-wrap { text-align: right; flex-shrink: 0; }
+.lb-score { font-family: var(--serif); font-size: 22px; font-weight: 800; color: var(--green); line-height: 1; }
+.lb-pct { font-family: var(--mono); font-size: 11px; color: var(--text3); margin-top: 2px; }
+.lb-grade { font-family: var(--mono); font-size: 10px; letter-spacing: 1px; padding: 2px 8px; border-radius: 4px; margin-top: 4px; display: inline-block; }
+.g-A { background: rgba(34,200,122,0.15); color: var(--green); }
+.g-B { background: rgba(108,99,255,0.15); color: #a09aff; }
+.g-C { background: rgba(245,197,66,0.15); color: var(--yellow); }
+.g-F { background: rgba(255,92,92,0.15); color: var(--red); }
+
+/* attempt count badge */
+.lb-attempts {
+  font-family: var(--mono); font-size: 10px; color: var(--text3);
+  background: var(--card2); border: 1px solid var(--border);
+  border-radius: 100px; padding: 2px 8px; margin-top: 4px; display: inline-block;
+}
+
+@media(max-width:480px) {
+  .quiz-main { padding: 20px 16px 60px; }
+  .question-card { padding: 20px 16px 16px; }
+  .results-grid { grid-template-columns: 1fr 1fr; }
+  .score-big { font-size: 72px; }
+  .login-card { padding: 32px 24px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ══ LEADERBOARD ══ -->
+<div id="screen-lb" class="screen">
+  <div class="lb-wrap">
+    <div class="lb-header">
+      <button class="btn-back" id="btn-lb-back" onclick="backFromLb()">← Back</button>
+      <h2 class="lb-title">🏆 Leaderboard</h2>
+      <button class="btn-clear" onclick="clearLb()">🗑 Clear</button>
+    </div>
+    <div id="lb-body" class="lb-body"></div>
+  </div>
+</div>
+
+<!-- ══ INTRO ══ -->
+<div id="screen-intro" class="screen active">
+  <div class="intro-inner">
+    <div class="intro-badge"><span></span> Midterm Prep · Spring 2025–2026</div>
+    <h1 class="intro-title"><span class="eco">ECO251</span><br>Quiz</h1>
+    <p class="intro-sub">Test your knowledge of Principles of Macroeconomics.<br>Select an answer, get instant feedback and explanations.</p>
+    <div class="stats-row">
+      <div class="stat-pill"><div class="stat-num">20</div><div class="stat-label">Questions</div></div>
+      <div class="stat-pill"><div class="stat-num">50</div><div class="stat-label">Points</div></div>
+      <div class="stat-pill"><div class="stat-num">∞</div><div class="stat-label">Attempts</div></div>
+    </div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center">
+      <button class="btn-start" onclick="startQuiz()">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M5 3l14 9-14 9V3z"/></svg>
+        Start Quiz
+      </button>
+      <button class="btn-start" style="background:var(--card);border:1px solid var(--border);box-shadow:none;color:var(--text2)" onclick="showLeaderboard('intro')">
+        🏆 Leaderboard
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ QUIZ ══ -->
+<div id="screen-quiz" class="screen">
+  <div class="quiz-topbar">
+    <div class="quiz-logo">ECO251</div>
+    <div class="progress-wrap"><div class="progress-bar" id="progress-bar" style="width:0%"></div></div>
+    <div class="progress-label" id="progress-label">0 / 20</div>
+    <div class="score-chip" id="score-chip">✦ 0</div>
+  </div>
+  <div class="quiz-main">
+    <div class="q-header">
+      <div class="q-tag" id="q-tag">Question 1</div>
+      <div class="q-dots" id="q-dots"></div>
+    </div>
+    <div id="question-area"></div>
+    <div class="quiz-nav">
+      <button class="btn-nav" id="btn-prev" onclick="prevQ()" disabled>← Prev</button>
+      <button class="btn-nav primary" id="btn-next" onclick="nextQ()" disabled>Next →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ RESULTS ══ -->
+<div id="screen-results" class="screen">
+  <div class="results-inner" id="results-inner"></div>
+</div>
+
+<script>
+const QUESTIONS = [
+  {
+    q: "Which of the following would be the best definition of the study of economics?",
+    opts: [
+      "Economics is the study of how scarce resources are allocated to unlimited wants.",
+      "Economics is the study of how governments set production goals.",
+      "Economics is the study of money.",
+      "Economics is the study of how the stock market operates.",
+      "Economics is the study of how firms decide to make hiring decisions."
+    ],
+    ans: 0,
+    explain: "The core of economics is <strong>scarcity</strong> — how limited resources are allocated to satisfy unlimited human wants. Options B–E describe specific sub-fields (public finance, monetary economics, finance, labor economics), none of which captures the fundamental principle."
+  },
+  {
+    q: "Usually when the business cycle is in the _____ stage, the inflation rate is _____.",
+    opts: [
+      "Contraction; falling",
+      "Peak; negative",
+      "Expansion; falling",
+      "Peak; at its lowest"
+    ],
+    ans: 0,
+    explain: "During a <strong>contraction</strong>, aggregate demand falls → spending slows → firms have less pricing power → inflation <strong>falls</strong>. During expansion, inflation rises. At the peak, inflation is near its highest — not negative. Deflation (negative inflation) is rare and extreme."
+  },
+  {
+    q: "In a specified period of time, a nation's gross domestic product (GDP) is the:",
+    opts: [
+      "Total value of all intermediate goods and services produced within the nation's borders",
+      "Total value of government spending, minus taxes collected",
+      "Total value of all final goods and services produced by a nation's citizens, regardless of geographic location",
+      "Total value of all final goods and services produced within the nation's borders",
+      "Total disposable income earned by households in the nation"
+    ],
+    ans: 3,
+    explain: "GDP requires two conditions: (1) <strong>final</strong> goods/services only — intermediate goods excluded to avoid double-counting; (2) produced <strong>within the nation's borders</strong> (domestic territory). Option C describes GNP (Gross National Product), which tracks citizens regardless of location."
+  },
+  {
+    q: "In the circular-flow diagram of a private closed economy, private savings ends up as:",
+    opts: [
+      "Revenue earnings for firms",
+      "Wages paid to labor",
+      "Government borrowings",
+      "Investment spending by firms"
+    ],
+    ans: 3,
+    explain: "In a <strong>private closed economy</strong> (no government, no foreign sector), household savings flow through the financial market to firms as <strong>investment funds</strong>. The key equilibrium: <code>S = I</code>. No government exists to borrow in this model."
+  },
+  {
+    q: "Which of the following is the formula for calculating the rate of inflation between two years, year 1 and year 2?",
+    opts: [
+      "100 × (CPI base year – CPI year 1 – CPI year 2)",
+      "100 × (CPI year 2 – CPI year 1) / CPI base year",
+      "100 × (CPI year 1 – CPI year 2) / CPI year 2",
+      "100 × (CPI year 2 – CPI year 1) / CPI year 1"
+    ],
+    ans: 3,
+    explain: `Inflation rate = percentage change in CPI using the <strong>earlier year</strong> as base:<br><code class='math-block'>Inflation = [(CPI₂ − CPI₁) / CPI₁] × 100</code>Option B divides by base year CPI (wrong denominator). Option C subtracts in reverse (gives deflation).`
+  },
+  {
+    q: "In the nation of Xela, if people get $1 in new income, they tend to spend $0.75 and save $0.25; therefore, the _____ is _____.",
+    opts: [
+      "Multiplier; 25",
+      "Marginal propensity to consume; 0.25",
+      "Marginal propensity to save; 0.75",
+      "Marginal propensity to consume; 0.75",
+      "Multiplier; 0.75"
+    ],
+    ans: 3,
+    explain: `From the data: spend $0.75 → <strong>MPC = 0.75</strong>; save $0.25 → MPS = 0.25.<br><code class='math-block'>MPC = ΔC/ΔY = 0.75
+MPS = 1 − MPC = 0.25
+Spending Multiplier = 1/MPS = 1/0.25 = 4</code>The correctly stated fact is D: MPC = 0.75.`
+  },
+  {
+    q: "When computing national output by adding up all spending done by all sectors of the economy, we are calculating national output with the:",
+    opts: [
+      "Value-added approach",
+      "Income approach",
+      "Expenditure approach",
+      "National savings approach",
+      "Public sector approach"
+    ],
+    ans: 2,
+    explain: "The <strong>Expenditure Approach</strong> sums spending by all sectors: <code>GDP = C + I + G + (X − M)</code>. The Income Approach sums factor payments (wages, rent, interest, profit). The Value-Added Approach sums value added at each production stage."
+  },
+  {
+    q: "Which model is used to show the flows of money, factors of production, and goods and services in the economy?",
+    opts: [
+      "The Phillips curve model",
+      "The aggregate demand and aggregate supply model",
+      "The rational expectations model",
+      "The model of production possibilities",
+      "The circular-flow model"
+    ],
+    ans: 4,
+    explain: "The <strong>Circular-Flow Model</strong> shows simultaneous flows: (1) goods/services from firms to households via product markets, (2) factors of production from households to firms via factor markets, and (3) money payments flowing in the opposite direction."
+  },
+  {
+    q: "In a simple economy with no government sector, all money paid by firms to households in the _____ is returned to firms as consumption spending in the _____.",
+    opts: [
+      "Product markets; factor markets",
+      "Factor markets; product markets",
+      "Foreign sector; domestic sector",
+      "Export market; import market"
+    ],
+    ans: 1,
+    explain: "In the circular flow: Firms pay income to households via <strong>factor markets</strong> (wages, rent, profit) → Households spend that income buying goods from firms via <strong>product markets</strong>. Flow: Firms → Factor Markets → Households → Product Markets → Firms."
+  },
+  {
+    q: "In 2022, Jackie bought a 1968 Ford Mustang for $40,000. When it was new, the Mustang sold for $5,000. How much did the Ford Mustang contribute to GDP in 2022?",
+    opts: ["$35,000", "$5,000", "$0", "$40,000"],
+    ans: 2,
+    explain: "GDP only counts <strong>newly produced</strong> goods and services. The 1968 Mustang was already counted in GDP in <em>1968</em>. Reselling a used car in 2022 is only a transfer of ownership — <strong>no new production occurs</strong>, so contribution to 2022 GDP = $0."
+  },
+  {
+    q: "The labor force is best defined as:",
+    opts: [
+      "The ratio of unemployed persons to employed persons",
+      "The total number of employed persons plus the total number of unemployed persons actively seeking work",
+      "The total number of employed persons only",
+      "The ratio of employed persons to unemployed persons"
+    ],
+    ans: 1,
+    explain: "<strong>Labor Force = Employed + Unemployed (actively seeking work)</strong>. It excludes discouraged workers, retirees, full-time students not seeking jobs, and those unable to work. <code>Unemployment Rate = (Unemployed / Labor Force) × 100</code>."
+  },
+  {
+    q: "A laptop computer purchased by you is _____ and the same laptop purchased by the Ministry of Finance is _____.",
+    opts: [
+      "Consumption spending; consumption spending",
+      "Consumption spending; government spending",
+      "Export spending; import spending",
+      "Consumption spending; investment spending"
+    ],
+    ans: 1,
+    explain: "In <code>GDP = C + I + G + NX</code>: A household buying a laptop = <strong>C (Consumption)</strong>. A government ministry buying the same item = <strong>G (Government Spending)</strong>. Classification depends on <em>who</em> is buying, not <em>what</em> is bought."
+  },
+  {
+    q: "Which of the following represents the formula for the government spending multiplier?\n  I. 1/(1−MPC)     II. 1/MPS     III. ΔGDP/ΔG",
+    opts: [
+      "I only",
+      "I and II only",
+      "III (ΔGDP/ΔG) only",
+      "I, II and III"
+    ],
+    ans: 3,
+    explain: `All three are equivalent:<br><code class='math-block'>1/(1−MPC) = 1/MPS = ΔGDP/ΔG</code>Since MPC + MPS = 1 → 1−MPC = MPS (so I = II). III is the definition by observed outcome. All three correctly represent the spending multiplier.`
+  },
+  {
+    q: "When the business cycle is in the _____ stage, the unemployment rate is _____.",
+    opts: [
+      "Trough; at its lowest",
+      "Expansion; falling",
+      "Peak; at its highest",
+      "Expansion; equal to zero",
+      "Contraction; falling"
+    ],
+    ans: 1,
+    explain: "During <strong>expansion</strong>, output rises, firms hire more → unemployment <strong>falls</strong>. At the trough, unemployment is at its <em>highest</em>. At peak, it's at its lowest. Unemployment never reaches zero (frictional/structural always exists). Option D is wrong — zero unemployment is theoretically impossible."
+  },
+  {
+    q: "Which of the following would be an intermediate good?",
+    opts: [
+      "A visit to the doctor before a tropical vacation",
+      "Your vacation to the island of Yap",
+      "Coal used in generating electricity",
+      "Gasoline purchased for your car",
+      "A new skateboard your brother bought"
+    ],
+    ans: 2,
+    explain: "An <strong>intermediate good</strong> is used as an input in producing another good. Coal burned by a power plant is an input into electricity — not a final product consumed directly. All other options are <em>final goods/services</em> purchased by end consumers."
+  },
+  {
+    q: "Nominal GDP increased from $2,000 to $2,100. Which scenario explains why real GDP neither increased nor decreased?",
+    opts: [
+      "The aggregate price level decreased by 2.5%",
+      "The aggregate price level remained constant",
+      "The aggregate price level decreased by 5%",
+      "The aggregate price level increased by 5%",
+      "The aggregate price level increased by 1%"
+    ],
+    ans: 3,
+    explain: `<code class='math-block'>Nominal GDP growth = (2100−2000)/2000 × 100 = 5%
+Real GDP = Nominal GDP / Price Index
+For real GDP to be unchanged → prices must rise by 5%</code>If prices rise 5% and nominal GDP rises 5%, real output is unchanged. Option D is correct.`
+  },
+  {
+    q: "GDP = $10,000; C = $7,000; I = $1,500; G = $2,500; Imports = $1,000. We can determine that:",
+    opts: [
+      "Export spending is $1,000 and government spending is $0",
+      "Net exports are equal to $1,000",
+      "Net exports are equal to −$1,000",
+      "Export spending is $1,000 and import spending is $1,000",
+      "Net exports are equal to $0"
+    ],
+    ans: 2,
+    explain: `<code class='math-block'>GDP = C + I + G + (X − M)
+10,000 = 7,000 + 1,500 + 2,500 + (X − 1,000)
+10,000 = 10,000 + X
+X = 0
+NX = 0 − 1,000 = −$1,000 (trade deficit)</code>The country imports $1,000 and exports $0.`
+  },
+  {
+    q: "Which of the following transactions would be included in the nation's GDP?",
+    opts: [
+      "Pam goes to the public library to read romance novels.",
+      "Dave sells his used economics textbook to his girlfriend.",
+      "Becky rakes her grandfather's leaves for a cold glass of iced tea.",
+      "Melanie puts $500 in the bank for an emergency fund.",
+      "Stan buys a new romance novel at the local bookstore."
+    ],
+    ans: 4,
+    explain: "GDP counts <strong>new market transactions</strong> for final goods/services. A: Library (non-market, free service). B: Used good transfer (not new production). C: Household barter (non-market). D: Financial transaction (saving ≠ output). <strong>E ✓</strong> — new book, market price, final good."
+  },
+  {
+    q: "The _____ is the short-run alternation between economic downturns and economic upturns.",
+    opts: [
+      "Business cycle",
+      "Economic growth rate",
+      "Product life cycle",
+      "Circular flow model",
+      "Aggregate demand curve"
+    ],
+    ans: 0,
+    explain: "The <strong>Business Cycle</strong> describes recurring fluctuations: expansion (recovery → peak) and contraction (recession → trough). It is a <em>short-run</em> phenomenon. Long-run economic growth is a separate, upward trend. The business cycle oscillates around that trend."
+  },
+  {
+    q: "A nation's GDP can be determined with which simple formula?",
+    opts: [
+      "GDP = S + I",
+      "GDP = C + I + G + (X − M)",
+      "GDP = C + I + G + X",
+      "GDP = C + I + G",
+      "GDP = C − I + G + (M − X)"
+    ],
+    ans: 1,
+    explain: "The standard expenditure formula: <code>GDP = C + I + G + (X − M)</code> where NX = X − M can be negative (trade deficit). Option C omits imports (overcounts). Option D omits the entire foreign sector. Option E has wrong signs."
+  }
+];
+
+// ── State ──
+let current = 0;
+let answered = new Array(QUESTIONS.length).fill(null);
+let score = 0;
+let shuffledOpts = [];
+let lbFromScreen = 'intro';
+
+// ── Helpers ──
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+// ── LEADERBOARD ──
+function getLbData() {
+  try { return JSON.parse(localStorage.getItem('eco251_lb') || '[]'); } catch { return []; }
+}
+
+function saveLbEntry(name, sc, pct) {
+  const data = getLbData();
+  const key = name.toLowerCase();
+  const existing = data.find(d => d.name.toLowerCase() === key);
+  const ts = new Date().toLocaleDateString('vi-VN');
+  if (existing) {
+    existing.attempts = (existing.attempts || 1) + 1;
+    if (sc > existing.score) { existing.score = sc; existing.pct = pct; existing.date = ts; }
+  } else {
+    data.push({ name, score: sc, pct, date: ts, attempts: 1 });
+  }
+  localStorage.setItem('eco251_lb', JSON.stringify(data));
+}
+
+function showLeaderboard(from) {
+  lbFromScreen = from || 'intro';
+  const data = getLbData().sort((a, b) => b.score - a.score || b.pct - a.pct);
+  const body = document.getElementById('lb-body');
+  if (data.length === 0) {
+    body.innerHTML = `<div class="lb-empty">📭 No scores yet.<br>Be the first to complete the quiz!</div>`;
+  } else {
+    const medals = ['🥇','🥈','🥉'];
+    const rankCls = ['r1','r2','r3'];
+    const rowCls = ['top1','top2','top3'];
+    const gradeInfo = p => p>=90?{label:'A',cls:'g-A'}:p>=75?{label:'B',cls:'g-B'}:p>=60?{label:'C',cls:'g-C'}:{label:'F',cls:'g-F'};
+    body.innerHTML = data.map((d, i) => {
+      const rank = i < 3 ? medals[i] : `#${i+1}`;
+      const rc = i < 3 ? rankCls[i] : 'rn';
+      const rowc = i < 3 ? rowCls[i] : '';
+      const g = gradeInfo(d.pct);
+      const att = d.attempts > 1 ? `<div class="lb-attempts">🔄 ${d.attempts} attempts</div>` : '';
+      return `<div class="lb-row ${rowc}">
+        <div class="lb-rank ${rc}">${rank}</div>
+        <div class="lb-avatar">${d.name[0].toUpperCase()}</div>
+        <div class="lb-info">
+          <div class="lb-name">${d.name}</div>
+          <div class="lb-meta">${d.date}</div>${att}
+        </div>
+        <div class="lb-score-wrap">
+          <div class="lb-score">${d.score}/20</div>
+          <div class="lb-pct">${d.pct}%</div>
+          <div class="lb-grade ${g.cls}">${g.label}</div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+  showScreen('screen-lb');
+}
+
+function backFromLb() { showScreen('screen-' + lbFromScreen); }
+
+function clearLb() {
+  if (confirm('Clear all leaderboard data?')) {
+    localStorage.removeItem('eco251_lb');
+    showLeaderboard(lbFromScreen);
+  }
+}
+
+// ── QUIZ ──
+function startQuiz() {
+  current = 0;
+  answered = new Array(QUESTIONS.length).fill(null);
+  score = 0;
+  currentUser = null;
+  shuffledOpts = QUESTIONS.map(q => shuffle(q.opts.map((_, i) => i)));
+  showScreen('screen-quiz');
+  buildDots();
+  renderQuestion();
+}
+
+function buildDots() {
+  const container = document.getElementById('q-dots');
+  container.innerHTML = '';
+  QUESTIONS.forEach((_, i) => {
+    const d = document.createElement('div');
+    d.className = 'q-dot' + (i === current ? ' current' : '');
+    d.onclick = () => jumpTo(i);
+    container.appendChild(d);
+  });
+}
+
+function updateDots() {
+  const dots = document.querySelectorAll('.q-dot');
+  dots.forEach((d, i) => {
+    d.className = 'q-dot';
+    if (answered[i]) {
+      d.classList.add(answered[i].correct ? 'correct' : 'wrong');
+    }
+    if (i === current) d.classList.add('current');
+  });
+}
+
+function updateTopbar() {
+  const done = answered.filter(a => a !== null).length;
+  document.getElementById('progress-bar').style.width = (done / QUESTIONS.length * 100) + '%';
+  document.getElementById('progress-label').textContent = done + ' / ' + QUESTIONS.length;
+  document.getElementById('score-chip').textContent = '✦ ' + score;
+}
+
+function renderQuestion() {
+  const q = QUESTIONS[current];
+  const a = answered[current];
+  const order = shuffledOpts[current]; // array of original indices
+  document.getElementById('q-tag').textContent = 'Question ' + (current + 1);
+
+  let html = `
+    <div class="question-card">
+      <div class="q-num-big">QUESTION ${current + 1} OF ${QUESTIONS.length}</div>
+      <div class="q-text-main">${q.q.replace(/\n/g,'<br>')}</div>
+    </div>
+    <div class="options-list">
+  `;
+
+  const letters = ['A','B','C','D','E'];
+  // correctShuffledIdx = position in shuffled list where the correct original answer appears
+  const correctShuffledIdx = order.indexOf(q.ans);
+
+  order.forEach((origIdx, displayIdx) => {
+    let cls = 'opt-btn';
+    if (a !== null) {
+      cls += ' locked';
+      if (displayIdx === correctShuffledIdx) cls += ' correct-ans';
+      else if (displayIdx === a.chosen && !a.correct) cls += ' wrong-ans';
+    }
+    html += `
+      <button class="${cls}" onclick="selectAnswer(${displayIdx})">
+        <div class="opt-letter-box">${letters[displayIdx]}</div>
+        <div class="opt-text">${q.opts[origIdx]}</div>
+      </button>
+    `;
+  });
+
+  html += '</div>';
+
+  if (a !== null) {
+    const icon = a.correct ? '✅' : '❌';
+    const correctLetter = letters[correctShuffledIdx];
+    const title = a.correct
+      ? 'Correct! Well done.'
+      : `Incorrect. The correct answer is <strong>${correctLetter}. ${q.opts[q.ans]}</strong>`;
+    const cls = a.correct ? 'correct' : 'wrong';
+    html += `
+      <div class="feedback-box ${cls}" style="margin-top:16px">
+        <div class="feedback-title">${icon} ${title}</div>
+        <div>${q.explain}</div>
+      </div>
+    `;
+  }
+
+  document.getElementById('question-area').innerHTML = html;
+
+  // Nav buttons
+  const btnPrev = document.getElementById('btn-prev');
+  const btnNext = document.getElementById('btn-next');
+  btnPrev.disabled = current === 0;
+
+  const allDone = answered.filter(x => x !== null).length === QUESTIONS.length;
+  if (current === QUESTIONS.length - 1) {
+    if (allDone) {
+      btnNext.textContent = 'See Results 🎉';
+      btnNext.disabled = false;
+    } else if (answered[current] !== null) {
+      btnNext.textContent = 'See Results 🎉';
+      btnNext.disabled = false;
+    } else {
+      btnNext.textContent = 'See Results 🎉';
+      btnNext.disabled = answered[current] === null;
+    }
+  } else {
+    btnNext.textContent = 'Next →';
+    btnNext.disabled = answered[current] === null;
+  }
+
+  updateDots();
+  updateTopbar();
+}
+
+function selectAnswer(displayIdx) {
+  if (answered[current] !== null) return;
+  const q = QUESTIONS[current];
+  const order = shuffledOpts[current];
+  const correctShuffledIdx = order.indexOf(q.ans);
+  const correct = displayIdx === correctShuffledIdx;
+  answered[current] = { chosen: displayIdx, correct };
+  if (correct) score++;
+  document.getElementById('btn-next').disabled = false;
+  renderQuestion();
+}
+
+function nextQ() {
+  if (current === QUESTIONS.length - 1) {
+    showResults();
+    return;
+  }
+  current++;
+  renderQuestion();
+  document.querySelector('.quiz-main').scrollTop = 0;
+  window.scrollTo(0,0);
+}
+
+function prevQ() {
+  if (current > 0) { current--; renderQuestion(); window.scrollTo(0,0); }
+}
+
+function jumpTo(i) { current = i; renderQuestion(); window.scrollTo(0,0); }
+
+function showResults() {
+  showScreen('screen-results');
+  const total = QUESTIONS.length;
+  const pct = Math.round(score / total * 100);
+  let grade, gradeClass, emoji;
+  if (pct >= 90) { grade = 'A — Excellent!'; gradeClass = 'grade-A'; emoji = '🏆'; }
+  else if (pct >= 75) { grade = 'B — Good Job!'; gradeClass = 'grade-B'; emoji = '🎓'; }
+  else if (pct >= 60) { grade = 'C — Keep Going!'; gradeClass = 'grade-C'; emoji = '📚'; }
+  else { grade = 'F — Need More Study'; gradeClass = 'grade-F'; emoji = '💪'; }
+
+  // Save to leaderboard — ask for nickname
+  if (currentUser) {
+    saveLbEntry(currentUser.name, score, pct);
+  } else {
+    const nick = prompt('Enter your name for the leaderboard (or cancel to skip):');
+    if (nick && nick.trim().length >= 1) {
+      currentUser = { name: nick.trim() };
+      saveLbEntry(nick.trim(), score, pct);
+    }
+  }
+
+  const wrong = total - score;
+  const letters = ['A','B','C','D','E'];
+
+  let reviewHTML = '';
+  QUESTIONS.forEach((q, i) => {
+    const a = answered[i];
+    if (!a) return;
+    const icon = a.correct ? '✅' : '❌';
+    const cls = a.correct ? 'rev-correct' : 'rev-wrong';
+    const shortQ = q.q.length > 60 ? q.q.slice(0,60)+'…' : q.q;
+    reviewHTML += `
+      <div class="review-item ${cls}" onclick="reviewQ(${i})">
+        <div class="review-icon">${icon}</div>
+        <div class="review-q"><strong>Q${i+1}.</strong> ${shortQ}</div>
+        <div class="review-ans">${letters[a.chosen] || '?'}</div>
+      </div>
+    `;
+  });
+
+  const userName = currentUser ? currentUser.name.split(' ')[0] : 'You';
+
+  document.getElementById('results-inner').innerHTML = `
+    <div class="results-icon">${emoji}</div>
+    <div class="results-title">Well done, ${userName.split(' ')[0]}!</div>
+    <p class="results-sub">ECO251 · Principles of Macroeconomics</p>
+    <div class="score-big-wrap">
+      <div class="score-big">${score}</div>
+      <div class="score-denom">out of ${total} questions</div>
+      <div class="score-percent">${pct}%</div>
+    </div>
+    <div style="text-align:center;margin-bottom:24px">
+      <span class="grade-badge ${gradeClass}">${grade}</span>
+    </div>
+    <div class="results-grid">
+      <div class="res-stat"><div class="res-val green">${score}</div><div class="res-lbl">Correct</div></div>
+      <div class="res-stat"><div class="res-val red">${wrong}</div><div class="res-lbl">Incorrect</div></div>
+    </div>
+    <div class="review-title">Question Review (tap to revisit)</div>
+    <div class="review-list">${reviewHTML}</div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn-restart" onclick="startQuiz()" style="flex:1">🔄 Try Again</button>
+      <button class="btn-restart" onclick="showLeaderboard('results')" style="flex:1;background:var(--card);border:1px solid var(--border);box-shadow:none;color:var(--text2)">🏆 Leaderboard</button>
+    </div>
+  `;
+
+  if (pct >= 75) spawnConfetti();
+}
+
+function reviewQ(i) {
+  current = i;
+  lbFromScreen = 'results';
+  showScreen('screen-quiz');
+  buildDots();
+  renderQuestion();
+  window.scrollTo(0,0);
+}
+
+function spawnConfetti() {
+  const colors = ['#6c63ff','#22c87a','#f5c542','#ff5c5c','#60d3ff','#ff9f7f'];
+  for (let i = 0; i < 60; i++) {
+    setTimeout(() => {
+      const el = document.createElement('div');
+      el.className = 'confetti-piece';
+      el.style.cssText = `
+        left: ${Math.random()*100}vw;
+        top: -20px;
+        background: ${colors[Math.floor(Math.random()*colors.length)]};
+        width: ${6+Math.random()*8}px;
+        height: ${6+Math.random()*8}px;
+        border-radius: ${Math.random() > 0.5 ? '50%' : '2px'};
+        animation-duration: ${2+Math.random()*2}s;
+        animation-delay: ${Math.random()*0.5}s;
+      `;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 4000);
+    }, i * 30);
+  }
+}
+</script>
+</body>
+</html>
